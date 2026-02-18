@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steering — Build Your Own Claude Code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        /* ===== TUI Demo ===== */
+        .tui-demo {
+            max-width: 700px;
+            margin: 2rem auto 0;
+        }
+
+        .tui-window {
+            font-size: 0.82rem;
+        }
+
+        .tui-body {
+            min-height: 350px;
+            max-height: 450px;
+        }
+
+        .tui-line {
+            margin-bottom: 0.15rem;
+        }
+
+        .tui-line.dim { color: var(--text-dim); }
+        .tui-line.accent { color: var(--accent); }
+        .tui-line.green { color: var(--green); }
+        .tui-line.yellow { color: var(--yellow); }
+        .tui-line.orange { color: var(--orange); }
+        .tui-line.red { color: var(--red); }
+
+        .tui-line.tool-call {
+            color: var(--orange);
+            padding: 0.25rem 0.5rem;
+            background: var(--orange-dim);
+            border-radius: 4px;
+            display: inline-block;
+            margin: 0.2rem 0;
+        }
+
+        .tui-approval {
+            background: rgba(234, 179, 8, 0.08);
+            border: 1px solid rgba(234, 179, 8, 0.2);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0;
+        }
+
+        .tui-approval-title {
+            font-weight: 700;
+            color: var(--yellow);
+            margin-bottom: 0.5rem;
+        }
+
+        .tui-approval-options {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .tui-approval-btn {
+            padding: 0.35rem 0.85rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tui-approval-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .tui-approval-btn.approve {
+            border-color: rgba(34, 197, 94, 0.3);
+            color: var(--green);
+        }
+
+        .tui-approval-btn.deny {
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--red);
+        }
+
+        .tui-approval-btn.active {
+            background: var(--green-dim);
+            border-color: var(--green);
+        }
+
+        /* Steer input */
+        .tui-steer-input {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            align-items: center;
+        }
+
+        .tui-steer-input input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 0.4rem 0.75rem;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .tui-steer-input input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Interrupt badge */
+        .interrupt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            animation: fadeInMsg 0.3s ease;
+        }
+
+        .interrupt-badge.steer { background: var(--accent-dim); color: var(--accent); }
+        .interrupt-badge.abort { background: var(--red-dim); color: var(--red); }
+        .interrupt-badge.followup { background: var(--green-dim); color: var(--green); }
+
+        /* Scenario tabs */
+        .scenario-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin: 2rem 0 1rem;
+        }
+
+        .scenario-tab {
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-dim);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .scenario-tab:hover { color: var(--text-secondary); border-color: var(--border-light); }
+        .scenario-tab.active { color: var(--text-primary); background: var(--accent-dim); border-color: var(--accent); }
+
+        /* Callout */
+        .callout {
+            background: var(--accent-dim);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .callout-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+    <a href="01-intro.html" class="topnav-brand">Mastra Code Workshop</a>
+    <div class="topnav-sections">
+        <a href="01-intro.html">Intro</a>
+        <a href="02-the-harness.html">The Harness</a>
+        <a href="03-prompts-and-context.html">Prompts</a>
+        <a href="04-workspace.html">Workspace</a>
+        <a href="05-memory.html">Memory</a>
+        <a href="06-modes.html">Modes</a>
+        <a href="07-steering.html" class="active">Steering</a>
+        <a href="08-protocols.html">Protocols</a>
+        <a href="09-streaming.html">Streaming</a>
+        <a href="10-policies.html">Policies</a>
+        <a href="11-checklist.html">Checklist</a>
+    </div>
+    <div class="topnav-nav">
+        <a href="06-modes.html">← Prev</a>
+        <a href="08-protocols.html">Next →</a>
+    </div>
+</nav>
+
+<div class="page">
+    <main class="main">
+
+        <!-- Section 1: Overview -->
+        <div class="section" id="hitl-overview">
+            <p class="section-label">Human-in-the-Loop</p>
+            <h2>The harness should ask, not just act</h2>
+            <p>Users need to interrupt, bail, and queue the next message. Interrupts aren't edge cases — they're core UX.</p>
+
+            <div class="card-grid fade-on-scroll" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="card" style="border-color: rgba(234, 179, 8, 0.2);">
+                    <div class="card-icon">🛡️</div>
+                    <h4>Tool Approval</h4>
+                    <p>Approve, deny, or always-allow tool calls before they execute.</p>
+                </div>
+                <div class="card" style="border-color: rgba(99, 102, 241, 0.2);">
+                    <div class="card-icon">🔀</div>
+                    <h4>Steer</h4>
+                    <p>Abort current run and redirect mid-stream. The new message takes over.</p>
+                </div>
+                <div class="card" style="border-color: rgba(239, 68, 68, 0.2);">
+                    <div class="card-icon">⛔</div>
+                    <h4>Abort</h4>
+                    <p>Kill the current operation immediately. No follow-up. Full stop.</p>
+                </div>
+                <div class="card" style="border-color: rgba(34, 197, 94, 0.2);">
+                    <div class="card-icon">📨</div>
+                    <h4>Follow-Up</h4>
+                    <p>Queue a message while the agent is busy. Sent after current op finishes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Interactive TUI Demo -->
+        <div class="section wide" id="tui-demo">
+            <p class="section-label">Watch It In Action</p>
+            <h2>Interactive steering demo</h2>
+            <p>Click through each scenario to see how the harness handles user interrupts.</p>
+
+            <div class="scenario-tabs">
+                <button class="scenario-tab active" data-scenario="approval">Tool Approval</button>
+                <button class="scenario-tab" data-scenario="steer">Steer Mid-Stream</button>
+                <button class="scenario-tab" data-scenario="ask">Ask User (Option D)</button>
+            </div>
+
+            <div class="tui-demo">
+                <div class="tui-window">
+                    <div class="tui-titlebar">
+                        <div class="tui-dots">
+                            <div class="tui-dot red"></div>
+                            <div class="tui-dot yellow"></div>
+                            <div class="tui-dot green"></div>
+                        </div>
+                        <div class="tui-title">Mastra Code — steering demo</div>
+                    </div>
+                    <div class="tui-body" id="tui-body"></div>
+                </div>
+            </div>
+
+            <div class="callout fade-on-scroll">
+                <div class="callout-label">Talking Point</div>
+                The best harnesses feel like a conversation, not a black box. <strong>Always include Option D</strong> — free-form input to steer the situation. When the agent gives you options A, B, C, you should always be able to type whatever you want instead.
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+    initKeyNav('06-modes.html', '08-protocols.html');
+
+    // ===== TUI SCENARIO DEMO =====
+    (function () {
+        const body = document.getElementById('tui-body');
+        const tabs = document.querySelectorAll('.scenario-tab');
+
+        const scenarios = {
+            approval: [
+                { type: 'user', text: '> Delete all test fixtures and rebuild them' },
+                { type: 'agent', text: 'I\'ll remove the old fixtures and create new ones.' },
+                { type: 'tool', text: '⚡ execute_command("rm -rf tests/fixtures/")' },
+                { type: 'approval', title: '⚠️ Tool Approval Required', detail: 'execute_command wants to run: rm -rf tests/fixtures/', options: ['✓ Approve', '✗ Deny', '✓ Always allow shell'] },
+                { type: 'approved', text: '✓ Approved — executing...' },
+                { type: 'result', text: '   Done. Removed 24 fixture files.' },
+                { type: 'agent', text: 'Fixtures removed. Now creating new ones from the schema...' },
+                { type: 'tool', text: '⚡ write_file("tests/fixtures/users.json")' },
+                { type: 'result', text: '   ✓ Created — 0 diagnostics' },
+            ],
+            steer: [
+                { type: 'user', text: '> Refactor the auth module to use JWT' },
+                { type: 'agent', text: 'I\'ll start by reading the current auth implementation...' },
+                { type: 'tool', text: '⚡ view("src/auth/index.ts")' },
+                { type: 'result', text: '   240 lines loaded' },
+                { type: 'agent', text: 'I see session-based auth. Let me read the middleware too...' },
+                { type: 'tool', text: '⚡ view("src/auth/middleware.ts")' },
+                { type: 'interrupt', badge: 'steer', text: '↯ STEER' },
+                { type: 'user', text: '> Actually, just add JWT as an option alongside sessions' },
+                { type: 'agent-steer', text: '↩ Previous operation aborted. Adjusting approach...' },
+                { type: 'agent', text: 'Got it — I\'ll add JWT as an alternative strategy, keeping sessions intact.' },
+            ],
+            ask: [
+                { type: 'user', text: '> Set up the database for this project' },
+                { type: 'agent', text: 'I need to know a few things first.' },
+                { type: 'question', title: '❓ Which database do you want to use?', options: ['A) PostgreSQL', 'B) SQLite', 'C) MongoDB', ''] },
+                { type: 'option-d', text: '> Actually, use LibSQL — it\'s SQLite-compatible but with replication' },
+                { type: 'agent', text: 'Great choice. LibSQL with Turso it is. Let me set that up...' },
+                { type: 'tool', text: '⚡ execute_command("pnpm add @libsql/client")' },
+                { type: 'result', text: '   Added 1 package' },
+                { type: 'agent', text: 'Installed. Creating the connection module now...' },
+            ],
+        };
+
+        function renderScenario(id) {
+            body.innerHTML = '';
+            const lines = scenarios[id];
+            let delay = 0;
+
+            lines.forEach((line) => {
+                delay += 200;
+                setTimeout(() => {
+                    const el = document.createElement('div');
+
+                    switch (line.type) {
+                        case 'user':
+                            el.className = 'tui-line accent';
+                            el.textContent = line.text;
+                            break;
+                        case 'option-d':
+                            el.className = 'tui-line green';
+                            el.style.fontWeight = '700';
+                            el.textContent = line.text;
+                            break;
+                        case 'agent':
+                            el.className = 'tui-line';
+                            el.textContent = line.text;
+                            break;
+                        case 'agent-steer':
+                            el.className = 'tui-line dim';
+                            el.style.fontStyle = 'italic';
+                            el.textContent = line.text;
+                            break;
+                        case 'tool':
+                            el.className = 'tui-line tool-call';
+                            el.textContent = line.text;
+                            break;
+                        case 'result':
+                            el.className = 'tui-line dim';
+                            el.textContent = line.text;
+                            break;
+                        case 'approved':
+                            el.className = 'tui-line green';
+                            el.textContent = line.text;
+                            break;
+                        case 'approval':
+                            el.className = 'tui-approval';
+                            el.innerHTML = `
+                                <div class="tui-approval-title">${line.title}</div>
+                                <div class="tui-line dim">${line.detail}</div>
+                                <div class="tui-approval-options">
+                                    ${line.options.map((o, i) =>
+                                        `<button class="tui-approval-btn ${i === 0 ? 'approve' : ''}">${o}</button>`
+                                    ).join('')}
+                                </div>
+                            `;
+                            break;
+                        case 'interrupt':
+                            el.innerHTML = `<span class="interrupt-badge ${line.badge}">${line.text}</span>`;
+                            break;
+                        case 'question':
+                            el.className = 'tui-approval';
+                            el.innerHTML = `
+                                <div class="tui-approval-title">${line.title}</div>
+                                <div class="tui-approval-options" style="flex-direction: column; align-items: flex-start;">
+                                    ${line.options.map((o) =>
+                                        o ? `<div class="tui-line" style="padding: 0.15rem 0;">${o}</div>` :
+                                        `<div class="tui-steer-input"><span class="dim">D)</span> <input type="text" placeholder="Type your own answer..." disabled></div>`
+                                    ).join('')}
+                                </div>
+                            `;
+                            break;
+                    }
+
+                    body.appendChild(el);
+                    body.scrollTop = body.scrollHeight;
+                }, delay);
+
+                delay += (line.type === 'approval' || line.type === 'question') ? 600 : 300;
+            });
+        }
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                tabs.forEach((t) => t.classList.remove('active'));
+                tab.classList.add('active');
+                renderScenario(tab.dataset.scenario);
+            });
+        });
+
+        renderScenario('approval');
+    })();
+</script>
+
+</body>
+</html>

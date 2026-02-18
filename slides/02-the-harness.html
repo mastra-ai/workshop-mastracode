@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Harness — Build Your Own Claude Code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        /* ===== Comparison: raw vs harnessed ===== */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .compare-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .compare-box.raw { border-color: rgba(239, 68, 68, 0.3); }
+        .compare-box.harnessed { border-color: rgba(34, 197, 94, 0.3); }
+
+        .compare-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .compare-box.raw h3 { color: var(--red); }
+        .compare-box.harnessed h3 { color: var(--green); }
+
+        .compare-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .compare-list li {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            padding: 0.35rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .compare-list li::before {
+            position: absolute;
+            left: 0;
+            font-size: 0.85rem;
+        }
+
+        .compare-box.raw .compare-list li::before { content: '✗'; color: var(--red); }
+        .compare-box.harnessed .compare-list li::before { content: '✓'; color: var(--green); }
+
+        /* ===== Agent Loop Animation ===== */
+        .loop-stage {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 460px;
+            margin: 2rem auto 0;
+        }
+
+        .loop-node {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.4s ease;
+        }
+
+        .loop-node-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            transition: all 0.4s ease;
+        }
+
+        .loop-node-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            transition: color 0.4s;
+        }
+
+        .loop-node.active .loop-node-icon {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+            background: var(--accent-dim);
+        }
+
+        .loop-node.active .loop-node-label {
+            color: var(--accent);
+        }
+
+        /* Animated message packet */
+        .loop-packet {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+            opacity: 0;
+            z-index: 10;
+            transition: none;
+        }
+
+        .loop-packet.moving {
+            opacity: 1;
+            transition: left 0.5s ease-in-out, top 0.5s ease-in-out;
+        }
+
+        /* SVG connections */
+        .loop-connections {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .loop-connections line {
+            stroke: var(--border-light);
+            stroke-width: 1.5;
+            stroke-dasharray: 4 4;
+        }
+
+        .loop-connections line.active {
+            stroke: var(--accent);
+            stroke-width: 2;
+            stroke-dasharray: none;
+            filter: drop-shadow(0 0 4px rgba(99, 102, 241, 0.4));
+        }
+
+        /* Status log */
+        .loop-log {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            min-width: 360px;
+            text-align: center;
+            transition: color 0.3s;
+        }
+
+        .loop-log.active {
+            color: var(--accent);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        /* Talking point callout */
+        .callout {
+            background: var(--accent-dim);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .callout-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Section override */
+        .section.demo-section {
+            padding: 1rem 0;
+            justify-content: flex-start;
+            min-height: unset;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+    <a href="01-intro.html" class="topnav-brand">Mastra Code Workshop</a>
+    <div class="topnav-sections">
+        <a href="01-intro.html">Intro</a>
+        <a href="02-the-harness.html" class="active">The Harness</a>
+        <a href="03-prompts-and-context.html">Prompts</a>
+        <a href="04-workspace.html">Workspace</a>
+        <a href="05-memory.html">Memory</a>
+        <a href="06-modes.html">Modes</a>
+        <a href="07-steering.html">Steering</a>
+        <a href="08-protocols.html">Protocols</a>
+        <a href="09-streaming.html">Streaming</a>
+        <a href="10-policies.html">Policies</a>
+        <a href="11-checklist.html">Checklist</a>
+    </div>
+    <div class="topnav-nav">
+        <a href="01-intro.html">← Prev</a>
+        <a href="03-prompts-and-context.html">Next →</a>
+    </div>
+</nav>
+
+<div class="page">
+    <main class="main">
+
+        <!-- Section 1: What is a harness -->
+        <div class="section" id="what-is-it">
+            <p class="section-label">The Engine Room</p>
+            <h2>What is a Harness?</h2>
+            <p>The infrastructure that makes agents reliable, observable, and steerable. It's the difference between a demo and a product.</p>
+
+            <div class="compare-grid fade-on-scroll">
+                <div class="compare-box raw">
+                    <h3>Raw LLM Call</h3>
+                    <ul class="compare-list">
+                        <li>Stateless — every call starts from zero</li>
+                        <li>No tool governance — anything goes</li>
+                        <li>No memory — context resets each time</li>
+                        <li>No observability — flying blind</li>
+                        <li>Single model — no routing strategy</li>
+                    </ul>
+                </div>
+                <div class="compare-box harnessed">
+                    <h3>Harnessed Agent</h3>
+                    <ul class="compare-list">
+                        <li>Stateful, resumable execution</li>
+                        <li>Tool approval & policy system</li>
+                        <li>Persistent memory with compaction</li>
+                        <li>Events emitted at every state change</li>
+                        <li>Multi-model routing & cost tracking</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout fade-on-scroll">
+                <div class="callout-label">Talking Point</div>
+                A harness isn't just a wrapper around an LLM call. It's the infrastructure that makes agents reliable, observable, and steerable.
+            </div>
+        </div>
+
+        <!-- Section 2: The Agent Loop -->
+        <div class="section wide demo-section" id="agent-loop">
+            <p class="section-label">The Core Loop</p>
+            <h2>How a harnessed agent executes</h2>
+            <p class="inline-note" style="margin-bottom: 1rem;">Every message flows through the harness. Watch the execution cycle.</p>
+
+            <div class="demo-controls">
+                <button class="demo-btn" id="loop-start">▶ Start</button>
+                <button class="demo-btn reset" id="loop-reset" style="display:none;">↺ Reset</button>
+            </div>
+
+            <div class="loop-stage" id="loop-stage">
+                <svg class="loop-connections" id="loop-svg"></svg>
+
+                <div class="loop-node" id="node-user" style="left: 50%; top: 0; transform: translateX(-50%);">
+                    <div class="loop-node-icon">💬</div>
+                    <div class="loop-node-label">User Message</div>
+                </div>
+
+                <div class="loop-node" id="node-harness" style="left: 50%; top: 80px; transform: translateX(-50%);">
+                    <div class="loop-node-icon">⚙️</div>
+                    <div class="loop-node-label">Harness</div>
+                </div>
+
+                <div class="loop-node" id="node-prompts" style="left: 10%; top: 180px;">
+                    <div class="loop-node-icon">📝</div>
+                    <div class="loop-node-label">Prompts</div>
+                </div>
+
+                <div class="loop-node" id="node-memory" style="left: 30%; top: 180px;">
+                    <div class="loop-node-icon">🧠</div>
+                    <div class="loop-node-label">Memory</div>
+                </div>
+
+                <div class="loop-node" id="node-llm" style="left: 50%; top: 180px; transform: translateX(-50%);">
+                    <div class="loop-node-icon">🤖</div>
+                    <div class="loop-node-label">LLM</div>
+                </div>
+
+                <div class="loop-node" id="node-tools" style="right: 30%; top: 180px;">
+                    <div class="loop-node-icon">🔧</div>
+                    <div class="loop-node-label">Tools</div>
+                </div>
+
+                <div class="loop-node" id="node-events" style="right: 10%; top: 180px;">
+                    <div class="loop-node-icon">📡</div>
+                    <div class="loop-node-label">Events</div>
+                </div>
+
+                <div class="loop-node" id="node-stream" style="left: 50%; top: 310px; transform: translateX(-50%);">
+                    <div class="loop-node-icon">🌊</div>
+                    <div class="loop-node-label">Stream</div>
+                </div>
+
+                <div class="loop-packet" id="loop-packet"></div>
+                <div class="loop-log" id="loop-log">Ready — press Start</div>
+            </div>
+        </div>
+
+        <!-- Section 3: What the harness manages -->
+        <div class="section" id="what-it-manages">
+            <p class="section-label">Under the Hood</p>
+            <h2>What the Harness manages</h2>
+
+            <div class="card-grid fade-on-scroll">
+                <div class="card">
+                    <div class="card-icon">🔄</div>
+                    <h4>Stateful Execution</h4>
+                    <p>Threads, sessions, abort/steer/follow-up. The agent never loses its place.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎛️</div>
+                    <h4>Mode System</h4>
+                    <p>BUILD, PLAN, FAST — each mode rewires prompts, tools, and behavior.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔐</div>
+                    <h4>Tool Policies</h4>
+                    <p>Allow, ask, deny per tool. YOLO mode for speed. Session grants for trust.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💰</div>
+                    <h4>Cost Tracking</h4>
+                    <p>Token usage per thread, per model. Know what you're spending before you're surprised.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🧠</div>
+                    <h4>Memory</h4>
+                    <p>Observational memory with compaction, caching, and persistence. Not bolted on — built in.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔌</div>
+                    <h4>Protocols</h4>
+                    <p>MCP servers, hooks, events. The connective tissue for extensibility.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+    initKeyNav('01-intro.html', '03-prompts-and-context.html');
+
+    // ===== AGENT LOOP ANIMATION =====
+    (function () {
+        const nodes = {
+            user:    document.getElementById('node-user'),
+            harness: document.getElementById('node-harness'),
+            prompts: document.getElementById('node-prompts'),
+            memory:  document.getElementById('node-memory'),
+            llm:     document.getElementById('node-llm'),
+            tools:   document.getElementById('node-tools'),
+            events:  document.getElementById('node-events'),
+            stream:  document.getElementById('node-stream'),
+        };
+
+        const packet = document.getElementById('loop-packet');
+        const log = document.getElementById('loop-log');
+        const startBtn = document.getElementById('loop-start');
+        const resetBtn = document.getElementById('loop-reset');
+        const svg = document.getElementById('loop-svg');
+
+        let running = false;
+
+        // Get center of a node
+        function center(node) {
+            const stage = document.getElementById('loop-stage');
+            const sr = stage.getBoundingClientRect();
+            const nr = node.getBoundingClientRect();
+            return {
+                x: nr.left + nr.width / 2 - sr.left,
+                y: nr.top + nr.height / 2 - sr.top,
+            };
+        }
+
+        // Draw connections
+        function drawLines() {
+            svg.innerHTML = '';
+            const connections = [
+                ['user', 'harness'],
+                ['harness', 'prompts'],
+                ['harness', 'memory'],
+                ['harness', 'llm'],
+                ['harness', 'tools'],
+                ['harness', 'events'],
+                ['llm', 'stream'],
+            ];
+            connections.forEach(([a, b]) => {
+                const ca = center(nodes[a]);
+                const cb = center(nodes[b]);
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', ca.x);
+                line.setAttribute('y1', ca.y);
+                line.setAttribute('x2', cb.x);
+                line.setAttribute('y2', cb.y);
+                line.dataset.from = a;
+                line.dataset.to = b;
+                svg.appendChild(line);
+            });
+        }
+
+        drawLines();
+        window.addEventListener('resize', drawLines);
+
+        // Animate packet from one node to another
+        function movePacket(from, to) {
+            return new Promise((resolve) => {
+                const cf = center(nodes[from]);
+                const ct = center(nodes[to]);
+                packet.style.left = (cf.x - 6) + 'px';
+                packet.style.top = (cf.y - 6) + 'px';
+                packet.classList.remove('moving');
+                // Force reflow
+                void packet.offsetWidth;
+                packet.classList.add('moving');
+                packet.style.left = (ct.x - 6) + 'px';
+                packet.style.top = (ct.y - 6) + 'px';
+                setTimeout(resolve, 520);
+            });
+        }
+
+        function activateNode(name) {
+            Object.values(nodes).forEach((n) => n.classList.remove('active'));
+            if (name) nodes[name].classList.add('active');
+            // Activate matching line
+            svg.querySelectorAll('line').forEach((l) => {
+                l.classList.remove('active');
+            });
+        }
+
+        function activateLine(from, to) {
+            svg.querySelectorAll('line').forEach((l) => {
+                if ((l.dataset.from === from && l.dataset.to === to) ||
+                    (l.dataset.from === to && l.dataset.to === from)) {
+                    l.classList.add('active');
+                }
+            });
+        }
+
+        function setLog(text) {
+            log.textContent = text;
+            log.classList.add('active');
+        }
+
+        const steps = [
+            { from: 'user', to: 'harness', log: '→ User sends message', node: 'harness' },
+            { from: 'harness', to: 'prompts', log: '→ Building dynamic system prompt', node: 'prompts' },
+            { from: 'harness', to: 'memory', log: '→ Loading thread + observations', node: 'memory' },
+            { from: 'harness', to: 'llm', log: '→ Streaming to LLM (with tools)', node: 'llm' },
+            { from: 'llm', to: 'tools', log: '→ Tool call: execute_command("npm test")', node: 'tools' },
+            { from: 'tools', to: 'harness', log: '→ Tool result → check approval policy', node: 'harness' },
+            { from: 'harness', to: 'events', log: '→ Emitting tool_end event', node: 'events' },
+            { from: 'harness', to: 'llm', log: '→ Continue streaming (step 2)', node: 'llm' },
+            { from: 'llm', to: 'stream', log: '→ Streaming response to TUI', node: 'stream' },
+            { from: 'stream', to: 'harness', log: '→ agent_end — run complete', node: 'harness' },
+        ];
+
+        async function runLoop() {
+            running = true;
+            startBtn.style.display = 'none';
+            resetBtn.style.display = '';
+
+            for (const step of steps) {
+                if (!running) break;
+                activateNode(step.from);
+                activateLine(step.from, step.to);
+                setLog(step.log);
+                await movePacket(step.from, step.to);
+                activateNode(step.node);
+                await wait(600);
+            }
+
+            if (running) {
+                packet.classList.remove('moving');
+                packet.style.opacity = '0';
+                setLog('✓ Loop complete — message delivered');
+                running = false;
+            }
+        }
+
+        function reset() {
+            running = false;
+            packet.classList.remove('moving');
+            packet.style.opacity = '0';
+            Object.values(nodes).forEach((n) => n.classList.remove('active'));
+            svg.querySelectorAll('line').forEach((l) => l.classList.remove('active'));
+            log.textContent = 'Ready — press Start';
+            log.classList.remove('active');
+            startBtn.style.display = '';
+            resetBtn.style.display = 'none';
+        }
+
+        startBtn.onclick = runLoop;
+        resetBtn.onclick = reset;
+    })();
+</script>
+
+</body>
+</html>

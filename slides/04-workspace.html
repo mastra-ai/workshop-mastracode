@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace — Build Your Own Claude Code</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        /* ===== Workspace Rack ===== */
+        .workspace-rack {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .rack-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .rack-card:hover {
+            border-color: var(--border-light);
+        }
+
+        .rack-card.expanded {
+            border-color: var(--accent);
+        }
+
+        .rack-card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem 1.5rem;
+        }
+
+        .rack-card-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .rack-card-info h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .rack-card-info p {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .rack-card-expand {
+            color: var(--text-dim);
+            margin-left: auto;
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+
+        .rack-card.expanded .rack-card-expand {
+            transform: rotate(180deg);
+        }
+
+        .rack-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            border-top: 1px solid transparent;
+        }
+
+        .rack-card.expanded .rack-card-body {
+            max-height: 500px;
+            border-top-color: var(--border);
+        }
+
+        .rack-card-body-inner {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .rack-card-body pre {
+            margin: 0;
+            font-size: 0.82rem;
+        }
+
+        .rack-card-body pre code {
+            font-size: 0.82rem;
+        }
+
+        .rack-card-body .rack-detail {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .rack-card-body .rack-detail strong {
+            color: var(--text-primary);
+        }
+
+        .rack-card-body .rack-detail ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 0.5rem;
+        }
+
+        .rack-card-body .rack-detail li {
+            padding: 0.25rem 0;
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .rack-card-body .rack-detail li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        /* Tool comparison */
+        .tool-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .tool-col {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .tool-col.good { border-color: rgba(34, 197, 94, 0.3); }
+        .tool-col.bad { border-color: rgba(239, 68, 68, 0.3); }
+
+        .tool-col h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+        }
+
+        .tool-col.good h4 { color: var(--green); }
+        .tool-col.bad h4 { color: var(--red); }
+
+        .tool-item {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.4rem 0;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .tool-item .tool-icon {
+            font-size: 0.8rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Callout */
+        .callout {
+            background: var(--accent-dim);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .callout-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation -->
+<nav class="topnav">
+    <a href="01-intro.html" class="topnav-brand">Mastra Code Workshop</a>
+    <div class="topnav-sections">
+        <a href="01-intro.html">Intro</a>
+        <a href="02-the-harness.html">The Harness</a>
+        <a href="03-prompts-and-context.html">Prompts</a>
+        <a href="04-workspace.html" class="active">Workspace</a>
+        <a href="05-memory.html">Memory</a>
+        <a href="06-modes.html">Modes</a>
+        <a href="07-steering.html">Steering</a>
+        <a href="08-protocols.html">Protocols</a>
+        <a href="09-streaming.html">Streaming</a>
+        <a href="10-policies.html">Policies</a>
+        <a href="11-checklist.html">Checklist</a>
+    </div>
+    <div class="topnav-nav">
+        <a href="03-prompts-and-context.html">← Prev</a>
+        <a href="05-memory.html">Next →</a>
+    </div>
+</nav>
+
+<div class="page">
+    <main class="main">
+
+        <!-- Section 1: Workspace primitives -->
+        <div class="section" id="primitives">
+            <p class="section-label">Workspace Primitives</p>
+            <h2>Every harness needs a workspace.<br>Every workspace needs these.</h2>
+            <p>Click each primitive to see what it provides and why it matters.</p>
+
+            <div class="workspace-rack" id="rack">
+                <div class="rack-card" data-card="skills">
+                    <div class="rack-card-header">
+                        <div class="rack-card-icon">🧩</div>
+                        <div class="rack-card-info">
+                            <h4>Skills</h4>
+                            <p>What the agent knows how to do</p>
+                        </div>
+                        <div class="rack-card-expand">▾</div>
+                    </div>
+                    <div class="rack-card-body">
+                        <div class="rack-card-body-inner">
+                            <div class="rack-detail">
+                                Skills are discoverable capabilities loaded from local or global directories. The agent sees a catalog in its prompt and can activate them on demand.
+                                <ul>
+                                    <li>Project-local: <code>.mastracode/skills/</code></li>
+                                    <li>Global: <code>~/.mastracode/skills/</code></li>
+                                    <li>Each skill has a <code>SKILL.md</code> with description & instructions</li>
+                                    <li>Activated via <code>skill-activate</code> tool — loaded on demand, not upfront</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rack-card" data-card="agents-md">
+                    <div class="rack-card-header">
+                        <div class="rack-card-icon">📋</div>
+                        <div class="rack-card-info">
+                            <h4>AGENTS.MD / CLAUDE.MD</h4>
+                            <p>Behavioral contract in plain text</p>
+                        </div>
+                        <div class="rack-card-expand">▾</div>
+                    </div>
+                    <div class="rack-card-body">
+                        <div class="rack-card-body-inner">
+                            <div class="rack-detail">
+                                A plain markdown file that gives the agent project-specific context. Injected directly into the system prompt.
+                                <ul>
+                                    <li>Testing commands, package manager, framework conventions</li>
+                                    <li>Architecture decisions and style rules</li>
+                                    <li>Lives in project root — version it with your code</li>
+                                    <li>Also reads from <code>~/.claude/CLAUDE.md</code> for global prefs</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rack-card" data-card="filesystem">
+                    <div class="rack-card-header">
+                        <div class="rack-card-icon">📁</div>
+                        <div class="rack-card-info">
+                            <h4>FileSystems & Sandboxes</h4>
+                            <p>Safe, isolated execution environments</p>
+                        </div>
+                        <div class="rack-card-expand">▾</div>
+                    </div>
+                    <div class="rack-card-body">
+                        <div class="rack-card-body-inner">
+                            <div class="rack-detail">
+                                The agent operates within a <strong>Workspace</strong> that wraps a filesystem and sandbox.
+                                <ul>
+                                    <li><code>LocalFilesystem</code> — reads/writes scoped to project root</li>
+                                    <li><code>LocalSandbox</code> — shell execution in working directory</li>
+                                    <li>Allowed paths controlled per-session via <code>/sandbox</code></li>
+                                    <li>Prevents accidental <code>rm -rf /</code> or reading secrets outside project</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rack-card" data-card="tools">
+                    <div class="rack-card-header">
+                        <div class="rack-card-icon">🔧</div>
+                        <div class="rack-card-info">
+                            <h4>The Right Tools</h4>
+                            <p>A coding harness needs precision, not bash-and-pray</p>
+                        </div>
+                        <div class="rack-card-expand">▾</div>
+                    </div>
+                    <div class="rack-card-body">
+                        <div class="rack-card-body-inner">
+                            <div class="rack-detail">
+                                Coding agents need purpose-built tools. A generic "run bash" tool leads to unreliable edits, missed errors, and security holes.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Tools comparison -->
+        <div class="section" id="tools-matter">
+            <p class="section-label">Tools</p>
+            <h2>The right tools for the job</h2>
+
+            <div class="tool-comparison fade-on-scroll">
+                <div class="tool-col good">
+                    <h4>✓ Purpose-built tools</h4>
+                    <div class="tool-item"><span class="tool-icon">📄</span> <code>string_replace_lsp</code> — edit with LSP diagnostics</div>
+                    <div class="tool-item"><span class="tool-icon">🔍</span> <code>search_content</code> — regex search across files</div>
+                    <div class="tool-item"><span class="tool-icon">📂</span> <code>find_files</code> — glob with .gitignore respect</div>
+                    <div class="tool-item"><span class="tool-icon">🌳</span> <code>ast_smart_edit</code> — AST-aware transformations</div>
+                    <div class="tool-item"><span class="tool-icon">👁️</span> <code>view</code> — read files with line numbers</div>
+                    <div class="tool-item"><span class="tool-icon">👤</span> <code>ask_user</code> — structured Q&A</div>
+                </div>
+                <div class="tool-col bad">
+                    <h4>✗ Bash-and-pray</h4>
+                    <div class="tool-item"><span class="tool-icon">💀</span> <code>sed -i 's/foo/bar/g'</code> — silent corruption</div>
+                    <div class="tool-item"><span class="tool-icon">💀</span> <code>grep -r "pattern" .</code> — no structure</div>
+                    <div class="tool-item"><span class="tool-icon">💀</span> <code>find . -name "*.ts"</code> — no .gitignore</div>
+                    <div class="tool-item"><span class="tool-icon">💀</span> <code>cat file.ts</code> — no line numbers</div>
+                    <div class="tool-item"><span class="tool-icon">💀</span> <code>echo "..." > file</code> — full overwrite</div>
+                    <div class="tool-item"><span class="tool-icon">💀</span> <code>read -p "?"</code> — TTY hangs</div>
+                </div>
+            </div>
+
+            <div class="callout fade-on-scroll">
+                <div class="callout-label">Talking Point</div>
+                Don't skip the primitives. Teams that bolt these on later pay for it in debugging hell. LSP feedback alone saves hours of "why did the agent break the build."
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+    initKeyNav('03-prompts-and-context.html', '05-memory.html');
+
+    // ===== EXPANDABLE RACK CARDS =====
+    document.querySelectorAll('.rack-card').forEach((card) => {
+        card.addEventListener('click', () => {
+            const wasExpanded = card.classList.contains('expanded');
+            // Close all
+            document.querySelectorAll('.rack-card').forEach((c) => c.classList.remove('expanded'));
+            // Toggle clicked
+            if (!wasExpanded) {
+                card.classList.add('expanded');
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
