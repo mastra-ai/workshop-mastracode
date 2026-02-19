@@ -205,6 +205,12 @@
             font-family: var(--font-mono);
             color: var(--text-dim);
             margin-left: auto;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .tree-node .tree-ref:hover {
+            color: var(--accent);
         }
 
 
@@ -261,31 +267,33 @@
                     <span class="tree-node root"><span class="tree-icon">⚙️</span> Harness</span>
                     <ul>
                         <li>
-                            <span class="tree-node"><span class="tree-icon">🤖</span> Agent <span class="tree-ref">→ Prompts</span></span>
+                            <span class="tree-node"><span class="tree-icon">🤖</span> Agent <a href="03-prompts-and-context.html" class="tree-ref">→ Prompts</a></span>
                             <ul>
                                 <li><span class="tree-node"><span class="tree-icon">📝</span> System Prompts</span></li>
-                                <li><span class="tree-node"><span class="tree-icon">🧠</span> Memory <span class="tree-ref">→ Memory</span></span></li>
-                                <li><span class="tree-node"><span class="tree-icon">🔧</span> Tools <span class="tree-ref">→ Workspace</span></span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🧠</span> Memory <a href="05-memory.html" class="tree-ref">→ Memory</a></span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🔧</span> Tools <a href="04-workspace.html" class="tree-ref">→ Workspace</a></span></li>
                                 <li><span class="tree-node"><span class="tree-icon">🧩</span> Skills</span></li>
                             </ul>
                         </li>
                         <li>
-                            <span class="tree-node"><span class="tree-icon">🎛️</span> Modes <span class="tree-ref">→ Modes</span></span>
+                            <span class="tree-node"><span class="tree-icon">🎛️</span> Modes <a href="06-modes.html" class="tree-ref">→ Modes</a></span>
                             <ul>
                                 <li><span class="tree-node"><span class="tree-icon">🟣</span> Build</span></li>
                                 <li><span class="tree-node"><span class="tree-icon">🔵</span> Plan</span></li>
                                 <li><span class="tree-node"><span class="tree-icon">🟢</span> Fast</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🟡</span> Review</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🟠</span> Triage</span></li>
                             </ul>
                         </li>
                         <li>
-                            <span class="tree-node"><span class="tree-icon">📁</span> Workspace <span class="tree-ref">→ Workspace</span></span>
+                            <span class="tree-node"><span class="tree-icon">📁</span> Workspace <a href="04-workspace.html" class="tree-ref">→ Workspace</a></span>
                             <ul>
                                 <li><span class="tree-node"><span class="tree-icon">💾</span> Filesystem</span></li>
                                 <li><span class="tree-node"><span class="tree-icon">🔒</span> Sandbox</span></li>
                             </ul>
                         </li>
                         <li>
-                            <span class="tree-node"><span class="tree-icon">🛡️</span> Steering <span class="tree-ref">→ Steering</span></span>
+                            <span class="tree-node"><span class="tree-icon">🛡️</span> Steering <a href="07-steering.html" class="tree-ref">→ Steering</a></span>
                             <ul>
                                 <li><span class="tree-node"><span class="tree-icon">✋</span> Tool Approval</span></li>
                                 <li><span class="tree-node"><span class="tree-icon">🔀</span> Steer / Abort</span></li>
@@ -293,10 +301,10 @@
                             </ul>
                         </li>
                         <li>
-                            <span class="tree-node"><span class="tree-icon">📡</span> Events & Streaming <span class="tree-ref">→ Protocols</span></span>
+                            <span class="tree-node"><span class="tree-icon">📡</span> Events & Streaming <a href="08-protocols.html" class="tree-ref">→ Protocols</a></span>
                         </li>
                         <li>
-                            <span class="tree-node"><span class="tree-icon">💰</span> Policies & Cost <span class="tree-ref">→ Policies</span></span>
+                            <span class="tree-node"><span class="tree-icon">💰</span> Policies & Cost <a href="10-policies.html" class="tree-ref">→ Policies</a></span>
                         </li>
                     </ul>
                 </li>

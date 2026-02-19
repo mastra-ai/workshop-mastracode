@@ -282,6 +282,15 @@
 
         </div>
 
+        <!-- Section 3: Bridge to streaming -->
+        <div class="section" id="protocols-bridge" style="text-align: center; align-items: center;">
+            <h2 id="protocols-bridge-title">Events flow out. Protocols connect in.</h2>
+            <div class="intro-arrows" style="margin-top: 2rem;">
+                <button class="intro-arrow" id="protocols-bridge-prev" disabled>←</button>
+                <button class="intro-arrow" id="protocols-bridge-next">→</button>
+            </div>
+        </div>
+
     </main>
 </div>
 
@@ -356,6 +365,41 @@
 
         startBtn.onclick = runStream;
         resetBtn.onclick = reset;
+    })();
+
+    // ===== BRIDGE TO STREAMING =====
+    (function () {
+        const title = document.getElementById('protocols-bridge-title');
+        const prevBtn = document.getElementById('protocols-bridge-prev');
+        const nextBtn = document.getElementById('protocols-bridge-next');
+
+        const slides = [
+            'Events flow out. Protocols connect in.',
+            'But the agent still needs to talk to models',
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                title.textContent = slides[idx];
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 300);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.onclick = () => { window.location.href = '09-streaming.html'; };
+            } else {
+                nextBtn.onclick = () => { current++; render(current); };
+            }
+        }
+
+        title.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
     })();
 </script>
 

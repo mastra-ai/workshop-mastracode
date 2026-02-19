@@ -217,7 +217,7 @@
             </div>
         </div>
 
-        <!-- Section 3: Multi-model -->
+        <!-- Section 2: Multi-model -->
         <div class="section" id="multi-model">
             <p class="section-label">Model Strategy</p>
             <h2>Mix models deliberately</h2>
@@ -324,6 +324,15 @@
 
         </div>
 
+        <!-- Section 3: Bridge to policies -->
+        <div class="section" id="streaming-bridge" style="text-align: center; align-items: center;">
+            <h2 id="streaming-bridge-title">Multiple models, multiple costs</h2>
+            <div class="intro-arrows" style="margin-top: 2rem;">
+                <button class="intro-arrow" id="streaming-bridge-prev" disabled>←</button>
+                <button class="intro-arrow" id="streaming-bridge-next">→</button>
+            </div>
+        </div>
+
     </main>
 </div>
 
@@ -390,6 +399,41 @@
 
         startBtn.onclick = streamTokens;
         resetBtn.onclick = reset;
+    })();
+
+    // ===== BRIDGE TO POLICIES =====
+    (function () {
+        const title = document.getElementById('streaming-bridge-title');
+        const prevBtn = document.getElementById('streaming-bridge-prev');
+        const nextBtn = document.getElementById('streaming-bridge-next');
+
+        const slides = [
+            'Multiple models, multiple costs',
+            'Who controls what runs?',
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                title.textContent = slides[idx];
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 300);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.onclick = () => { window.location.href = '10-policies.html'; };
+            } else {
+                nextBtn.onclick = () => { current++; render(current); };
+            }
+        }
+
+        title.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
     })();
 </script>
 

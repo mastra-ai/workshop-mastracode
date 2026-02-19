@@ -236,6 +236,15 @@
             <div class="mode-detail" id="mode-detail"></div>
         </div>
 
+        <!-- Section 2: Bridge to steering -->
+        <div class="section" id="modes-bridge" style="text-align: center; align-items: center;">
+            <h2 id="modes-bridge-title">Modes define what the agent does</h2>
+            <div class="intro-arrows" style="margin-top: 2rem;">
+                <button class="intro-arrow" id="modes-bridge-prev" disabled>←</button>
+                <button class="intro-arrow" id="modes-bridge-next">→</button>
+            </div>
+        </div>
+
     </main>
 </div>
 
@@ -485,7 +494,40 @@ Whatever your harness needs to do, make a mode for it.`
         render('plan');
     })();
 
+    // ===== BRIDGE TO STEERING =====
+    (function () {
+        const title = document.getElementById('modes-bridge-title');
+        const prevBtn = document.getElementById('modes-bridge-prev');
+        const nextBtn = document.getElementById('modes-bridge-next');
 
+        const slides = [
+            'Modes define what the agent does',
+            'But who keeps it in check?',
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                title.textContent = slides[idx];
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 300);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.onclick = () => { window.location.href = '07-steering.html'; };
+            } else {
+                nextBtn.onclick = () => { current++; render(current); };
+            }
+        }
+
+        title.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
+    })();
 </script>
 
 </body>
