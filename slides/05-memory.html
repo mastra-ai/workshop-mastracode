@@ -268,38 +268,35 @@
 
         <!-- Section 1: Why memory matters -->
         <div class="section" id="why-memory">
-            <p class="section-label">Table Stakes & Achilles Heel</p>
-            <h2>Memory is what separates<br>toys from products</h2>
+            <p class="section-label">Memory</p>
+            <h2>Memory has three jobs</h2>
 
             <div class="card-grid fade-on-scroll" style="grid-template-columns: repeat(3, 1fr);">
                 <div class="card">
                     <div class="card-icon">💾</div>
-                    <h4>Persistence</h4>
+                    <h4>Recall</h4>
                     <p>Every message stored. Resume any thread. The foundation everything else is built on.</p>
                 </div>
                 <div class="card">
                     <div class="card-icon">🗜️</div>
-                    <h4>Compaction</h4>
-                    <p>Context grows. Compaction compresses it. The Observer/Reflector runs in the background.</p>
+                    <h4>Compression</h4>
+                    <p>Context grows. Compression shrinks it. The Observer/Reflector runs in the background.</p>
                 </div>
                 <div class="card">
                     <div class="card-icon">💰</div>
                     <h4>Caching</h4>
-                    <p>Stable prompt prefix = prompt cache hits. Compaction preserves the prefix. 4–10× cost savings.</p>
+                    <p>Stable prompt prefix = prompt cache hits. Compression preserves the prefix so caches stay warm.</p>
                 </div>
             </div>
 
-            <div class="callout fade-on-scroll">
-                <div class="callout-label">Talking Point</div>
-                Memory is where most harnesses eventually break. Design it deliberately from day one, not after you've already accumulated debt.
-            </div>
+
         </div>
 
         <!-- Section 2: Context growth animation -->
         <div class="section wide demo-section" id="growth-demo">
             <p class="section-label">Watch It Happen</p>
-            <h2>Context grows. Compaction saves it.</h2>
-            <p class="inline-note" style="margin-bottom: 1rem;">Watch the context window fill up with messages and tool output. When it hits the threshold, the Observer compresses everything into observations.</p>
+            <h2>Context grows. Observational Memory manages it.</h2>
+            <p class="inline-note" style="margin-bottom: 1rem;">Watch the context window fill up. When it hits the threshold, the Observer compresses messages into observations — no retrieval, no queries.</p>
 
             <div class="demo-controls">
                 <button class="demo-btn" id="growth-start">▶ Start</button>
@@ -344,16 +341,21 @@
                             <span>Cache misses</span>
                             <span class="growth-stat-value" id="cache-misses">0</span>
                         </div>
-                        <div class="growth-stat">
-                            <span>Estimated savings</span>
-                            <span class="growth-stat-value" id="cache-savings">$0.00</span>
-                        </div>
                     </div>
                     <div class="growth-info-box" style="flex: 2;">
                         <h4>Event Log</h4>
                         <div id="event-log" style="overflow-y: auto; max-height: 200px;"></div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Bridge to modes -->
+        <div class="section" id="mem-bridge" style="text-align: center; align-items: center;">
+            <h2 id="mem-bridge-title">Memory keeps the agent running</h2>
+            <div class="intro-arrows" style="margin-top: 2rem;">
+                <button class="intro-arrow" id="mem-bridge-prev" disabled>←</button>
+                <button class="intro-arrow" id="mem-bridge-next">→</button>
             </div>
         </div>
 
@@ -373,7 +375,7 @@
         const cacheLabel = document.getElementById('cache-label');
         const cacheHitsEl = document.getElementById('cache-hits');
         const cacheMissesEl = document.getElementById('cache-misses');
-        const cacheSavingsEl = document.getElementById('cache-savings');
+
         const eventLog = document.getElementById('event-log');
         const startBtn = document.getElementById('growth-start');
         const pauseBtn = document.getElementById('growth-pause');
@@ -388,7 +390,7 @@
         let step = 0;
         let cacheHits = 0;
         let cacheMisses = 0;
-        let savings = 0;
+
         let compactions = 0;
 
         const script = [
@@ -474,8 +476,6 @@
             if (isHit) cacheHits++; else cacheMisses++;
             cacheHitsEl.textContent = cacheHits;
             cacheMissesEl.textContent = cacheMisses;
-            savings += isHit ? 0.003 : 0;
-            cacheSavingsEl.textContent = '$' + savings.toFixed(3);
         }
 
         async function doCompaction() {
@@ -512,7 +512,8 @@
             compactions++;
             addEvent(`✓ Compressed to ${tokens.toLocaleString()} tokens (${compactions}x)`, 'compact');
             fillEl.classList.remove('compacting', 'danger', 'warning');
-            setCacheHit(true);
+            setCacheHit(false);
+            addEvent('⚠ Cache miss — observations changed prefix');
             updateUI();
         }
 
@@ -560,7 +561,6 @@
             tokens = 0;
             cacheHits = 0;
             cacheMisses = 0;
-            savings = 0;
             compactions = 0;
             barsEl.innerHTML = '';
             eventLog.innerHTML = '';
@@ -572,7 +572,7 @@
             cacheLabel.textContent = 'HIT — stable prefix';
             cacheHitsEl.textContent = '0';
             cacheMissesEl.textContent = '0';
-            cacheSavingsEl.textContent = '$0.00';
+
             startBtn.style.display = '';
             pauseBtn.style.display = 'none';
             resetBtn.style.display = 'none';
@@ -585,6 +585,44 @@
         };
         resetBtn.onclick = reset;
         speedSlider.oninput = getSpeed;
+    })();
+
+    // ===== BRIDGE TO MODES =====
+    (function () {
+        const title = document.getElementById('mem-bridge-title');
+        const prevBtn = document.getElementById('mem-bridge-prev');
+        const nextBtn = document.getElementById('mem-bridge-next');
+
+        const slides = [
+            "Memory keeps the agent running",
+            "But what should it be doing?",
+            "Let's look at how modes guide intent",
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                title.textContent = slides[idx];
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 300);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.disabled = false;
+                nextBtn.onclick = () => { window.location.href = '06-modes.html'; };
+            } else {
+                nextBtn.disabled = false;
+                nextBtn.onclick = () => { current++; render(current); };
+            }
+        }
+
+        title.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
     })();
 </script>
 

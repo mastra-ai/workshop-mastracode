@@ -252,11 +252,14 @@
 <div class="page">
     <main class="main">
 
-        <!-- Section 1: Dynamic prompts -->
-        <div class="section" id="dynamic-prompts">
+        <!-- Section 1: Arrow-click intro -->
+        <div class="section" id="dynamic-prompts" style="text-align: center; align-items: center;">
             <p class="section-label">System Prompts & Context</p>
-            <h2>Prompts are dynamic.<br>Tune them constantly.</h2>
-            <p>The system prompt isn't a static string. It's assembled at runtime from environment, mode, tools, tasks, and agent instructions. Toggle each layer to see how it builds up.</p>
+            <h2 id="prompt-intro-title">The system prompt is not a static string</h2>
+            <div class="intro-arrows" style="margin-top: 2rem;">
+                <button class="intro-arrow" id="prompt-prev" disabled>←</button>
+                <button class="intro-arrow" id="prompt-next">→</button>
+            </div>
         </div>
 
         <!-- Section 2: Interactive prompt builder -->
@@ -317,11 +320,19 @@
             </div>
         </div>
 
-        <!-- Section 3: Slash commands -->
+        <!-- Section 3: Bridge -->
+        <div class="section" id="bridge" style="text-align: center; align-items: center;">
+            <h2 id="bridge-title">System prompts passively orient the agent to the current project</h2>
+            <div class="intro-arrows" style="margin-top: 2rem;">
+                <button class="intro-arrow" id="bridge-prev" disabled>←</button>
+                <button class="intro-arrow" id="bridge-next">→</button>
+            </div>
+        </div>
+
+        <!-- Section 4: Slash commands -->
         <div class="section" id="slash-commands">
-            <p class="section-label">Power User Interface</p>
-            <h2>Slash commands = forced behaviors</h2>
-            <p>Slash commands are macros that inject behavior directly. They bypass the model's decision-making and execute harness-level operations.</p>
+            <p class="section-label">Active Orientation</p>
+            <h2>Slash commands</h2>
 
             <div class="slash-grid fade-on-scroll">
                 <div class="slash-cmd">/mode build
@@ -336,18 +347,24 @@
                 <div class="slash-cmd">/yolo on
                     <div class="slash-cmd-desc">Auto-approve all tools</div>
                 </div>
+                <div class="slash-cmd">/pr-review
+                    <div class="slash-cmd-desc">Review current PR</div>
+                </div>
+                <div class="slash-cmd">/pr-new
+                    <div class="slash-cmd-desc">Create PR from changes</div>
+                </div>
                 <div class="slash-cmd">/thread new
                     <div class="slash-cmd-desc">Fresh conversation</div>
                 </div>
                 <div class="slash-cmd">/sandbox ~/other
                     <div class="slash-cmd-desc">Grant path access</div>
                 </div>
+                <div class="slash-cmd">/commit
+                    <div class="slash-cmd-desc">Stage and commit changes</div>
+                </div>
             </div>
 
-            <div class="callout fade-on-scroll" style="margin-top: 2rem;">
-                <div class="callout-label">Pro Tip</div>
-                Charles Proxy is your best friend for understanding what's actually sent to the LLM. If you want to peek at what others are doing, capture their prompt traffic.
-            </div>
+
         </div>
 
     </main>
@@ -356,6 +373,81 @@
 <script src="shared.js"></script>
 <script>
     initKeyNav('02-the-harness.html', '04-workspace.html');
+
+    // ===== PROMPT INTRO SLIDER =====
+    (function () {
+        const title = document.getElementById('prompt-intro-title');
+        const prevBtn = document.getElementById('prompt-prev');
+        const nextBtn = document.getElementById('prompt-next');
+
+        const slides = [
+            'The system prompt is not a static string',
+            'It\'s assembled at runtime from multiple layers',
+            'Every layer changes based on what the agent is doing right now',
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                title.textContent = slides[idx];
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 300);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.onclick = () => {
+                    document.getElementById('prompt-builder-section').scrollIntoView({ behavior: 'smooth' });
+                };
+            } else {
+                nextBtn.onclick = () => { current++; render(current); };
+            }
+        }
+
+        title.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
+    })();
+
+    // ===== BRIDGE SLIDER =====
+    (function () {
+        const title = document.getElementById('bridge-title');
+        const prevBtn = document.getElementById('bridge-prev');
+        const nextBtn = document.getElementById('bridge-next');
+
+        const slides = [
+            'System prompts passively orient the agent to the current project',
+            'For active orientation, that\'s where slash commands come in',
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            title.style.opacity = '0';
+            title.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                title.textContent = slides[idx];
+                title.style.opacity = '1';
+                title.style.transform = 'translateY(0)';
+            }, 300);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.onclick = () => {
+                    document.getElementById('slash-commands').scrollIntoView({ behavior: 'smooth' });
+                };
+            } else {
+                nextBtn.onclick = () => { current++; render(current); };
+            }
+        }
+
+        title.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
+    })();
 
     // ===== INTERACTIVE PROMPT BUILDER =====
     (function () {

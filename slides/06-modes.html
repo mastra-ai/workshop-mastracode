@@ -47,6 +47,9 @@
         .mode-tab[data-mode="build"] .mode-dot { background: var(--purple); opacity: 0.4; }
         .mode-tab[data-mode="plan"] .mode-dot { background: var(--accent); opacity: 0.4; }
         .mode-tab[data-mode="fast"] .mode-dot { background: var(--green); opacity: 0.4; }
+        .mode-tab[data-mode="review"] .mode-dot { background: var(--yellow); opacity: 0.4; }
+        .mode-tab[data-mode="triage"] .mode-dot { background: var(--orange); opacity: 0.4; }
+        .mode-tab[data-mode="custom"] .mode-dot { background: var(--text-dim); opacity: 0.4; border: 1px dashed var(--text-dim); }
 
         .mode-tab.active {
             color: var(--text-primary);
@@ -55,6 +58,9 @@
         .mode-tab.active[data-mode="build"] { background: var(--purple-dim); color: var(--purple); }
         .mode-tab.active[data-mode="plan"] { background: var(--accent-dim); color: var(--accent); }
         .mode-tab.active[data-mode="fast"] { background: var(--green-dim); color: var(--green); }
+        .mode-tab.active[data-mode="review"] { background: var(--yellow-dim); color: var(--yellow); }
+        .mode-tab.active[data-mode="triage"] { background: var(--orange-dim); color: var(--orange); }
+        .mode-tab.active[data-mode="custom"] { background: rgba(255, 255, 255, 0.05); color: var(--text-primary); border-style: dashed; }
 
         .mode-tab.active .mode-dot { opacity: 1; }
 
@@ -169,6 +175,8 @@
             color: var(--accent);
             margin-bottom: 0.5rem;
         }
+
+
     </style>
 </head>
 <body>
@@ -200,69 +208,32 @@
 
         <!-- Section 1: Modes overview -->
         <div class="section" id="modes-overview">
-            <p class="section-label">Give Your Harness Intent</p>
-            <h2>Modes live or die by their system prompts</h2>
-            <p>Each mode rewires the agent's behavior: different prompts, different tools, different models. The prompt is the behavioral contract. Click each mode to see how the harness reconfigures.</p>
+            <p class="section-label">Modes</p>
+            <h2>Same agent, different behavior</h2>
+            <p>Each mode rewires the agent: different prompt, different tools, different model. Click each mode to see how the harness reconfigures.</p>
 
             <div class="mode-switcher" id="mode-switcher">
-                <button class="mode-tab active" data-mode="build">
-                    <span class="mode-dot"></span> BUILD
-                </button>
-                <button class="mode-tab" data-mode="plan">
+                <button class="mode-tab active" data-mode="plan">
                     <span class="mode-dot"></span> PLAN
+                </button>
+                <button class="mode-tab" data-mode="build">
+                    <span class="mode-dot"></span> BUILD
                 </button>
                 <button class="mode-tab" data-mode="fast">
                     <span class="mode-dot"></span> FAST
                 </button>
+                <button class="mode-tab" data-mode="review">
+                    <span class="mode-dot"></span> REVIEW
+                </button>
+                <button class="mode-tab" data-mode="triage">
+                    <span class="mode-dot"></span> TRIAGE
+                </button>
+                <button class="mode-tab" data-mode="custom">
+                    <span class="mode-dot"></span> CUSTOM
+                </button>
             </div>
 
             <div class="mode-detail" id="mode-detail"></div>
-        </div>
-
-        <!-- Section 2: Mode comparison table -->
-        <div class="section" id="mode-comparison">
-            <p class="section-label">At a Glance</p>
-            <h2>Mode comparison</h2>
-
-            <table class="data-table fade-on-scroll">
-                <thead>
-                    <tr>
-                        <th>Mode</th>
-                        <th>Purpose</th>
-                        <th>Default Model</th>
-                        <th>Write Access</th>
-                        <th>Behavior</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><span class="tag purple">BUILD</span></td>
-                        <td>Execute and ship</td>
-                        <td><code>claude-opus-4</code></td>
-                        <td><span class="green">Full</span></td>
-                        <td>Implement → verify → clean up</td>
-                    </tr>
-                    <tr>
-                        <td><span class="tag accent">PLAN</span></td>
-                        <td>Think before acting</td>
-                        <td><code>gpt-5.2-codex</code></td>
-                        <td><span class="red">None</span></td>
-                        <td>Explore → design → submit plan</td>
-                    </tr>
-                    <tr>
-                        <td><span class="tag green">FAST</span></td>
-                        <td>Low latency answers</td>
-                        <td><code>zai-glm-4.7</code></td>
-                        <td><span class="green">Full</span></td>
-                        <td>Direct answer, skip planning</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div class="callout fade-on-scroll">
-                <div class="callout-label">Talking Point</div>
-                Modes aren't just about restricting tools. They fundamentally change how the agent <em>thinks</em>. A PLAN mode agent explores before deciding. A FAST mode agent skips straight to the answer. The prompt is what makes the difference.
-            </div>
         </div>
 
     </main>
@@ -309,7 +280,7 @@ If stuck after 2 attempts, tell the user what you've tried.`
                         { name: 'submit_plan', status: 'disabled' },
                     ]
                 },
-                model: { name: 'anthropic/claude-opus-4-6', color: '#a855f7' },
+                model: { name: 'anthropic/claude-opus-4.6', color: '#a855f7' },
             },
             plan: {
                 prompt: {
@@ -345,7 +316,7 @@ If stuck after 2 attempts, tell the user what you've tried.`
                         { name: 'submit_plan', status: 'enabled' },
                     ]
                 },
-                model: { name: 'openai/gpt-5.2-codex', color: '#6366f1' },
+                model: { name: 'openai/gpt-5.3-codex', color: '#6366f1' },
             },
             fast: {
                 prompt: {
@@ -381,6 +352,96 @@ If stuck after 2 attempts, tell the user what you've tried.`
                     ]
                 },
                 model: { name: 'cerebras/zai-glm-4.7', color: '#22c55e' },
+            },
+            review: {
+                prompt: {
+                    header: 'Review Mode Prompt',
+                    headerColor: 'var(--yellow)',
+                    content: `<strong>You are in REVIEW mode.</strong> Read-only. Your job is to review code changes and provide feedback.
+
+<strong>Focus on:</strong>
+• Correctness — does the code do what it claims?
+• Security — any injection, XSS, or auth gaps?
+• Performance — obvious bottlenecks or N+1 queries?
+• Style — does it match existing patterns?
+
+<strong>Output:</strong>
+Structured review with severity levels (critical, warning, nit).
+Always note what's done well — not just problems.`
+                },
+                tools: {
+                    header: 'Available Tools',
+                    items: [
+                        { name: 'view', status: 'enabled' },
+                        { name: 'search_content', status: 'enabled' },
+                        { name: 'find_files', status: 'enabled' },
+                        { name: 'string_replace_lsp', status: 'disabled' },
+                        { name: 'ast_smart_edit', status: 'disabled' },
+                        { name: 'write_file', status: 'disabled' },
+                        { name: 'execute_command', status: 'readonly' },
+                        { name: 'subagent (read-only)', status: 'readonly' },
+                        { name: 'ask_user', status: 'enabled' },
+                        { name: 'submit_plan', status: 'disabled' },
+                    ]
+                },
+                model: { name: 'cerebras/zai-glm-4.7', color: '#eab308' },
+            },
+            triage: {
+                prompt: {
+                    header: 'Triage Mode Prompt',
+                    headerColor: 'var(--orange)',
+                    content: `<strong>You are in TRIAGE mode.</strong> Read-only. Your job is to diagnose issues before anyone writes code.
+
+<strong>When given a bug report or error:</strong>
+1. Reproduce — find the relevant code path
+2. Diagnose — trace the root cause
+3. Scope — what's affected, what's safe
+4. Recommend — suggest a fix approach with confidence level
+
+<strong>Do NOT fix anything.</strong> Output a diagnosis.
+Switch to BUILD mode when ready to implement.`
+                },
+                tools: {
+                    header: 'Available Tools',
+                    items: [
+                        { name: 'view', status: 'enabled' },
+                        { name: 'search_content', status: 'enabled' },
+                        { name: 'find_files', status: 'enabled' },
+                        { name: 'string_replace_lsp', status: 'disabled' },
+                        { name: 'ast_smart_edit', status: 'disabled' },
+                        { name: 'write_file', status: 'disabled' },
+                        { name: 'execute_command', status: 'readonly' },
+                        { name: 'subagent (read-only)', status: 'readonly' },
+                        { name: 'ask_user', status: 'enabled' },
+                        { name: 'submit_plan', status: 'disabled' },
+                    ]
+                },
+                model: { name: 'cerebras/zai-glm-4.7', color: '#f97316' },
+            },
+            custom: {
+                prompt: {
+                    header: 'Your Mode Here',
+                    headerColor: 'var(--text-secondary)',
+                    content: `A mode is just a <strong>system prompt</strong>, a <strong>tool set</strong>, and a <strong>default model</strong>.
+
+That's it. Define your own:
+
+• <strong>DEPLOY</strong> — run CI checks, build, push to staging
+• <strong>DOCS</strong> — read-only, generate documentation from code
+• <strong>MIGRATE</strong> — database migrations with safety checks
+• <strong>ONBOARD</strong> — explain the codebase to a new developer
+
+Whatever your harness needs to do, make a mode for it.`
+                },
+                tools: {
+                    header: 'You Decide',
+                    items: [
+                        { name: 'your_tools', status: 'enabled' },
+                        { name: 'your_rules', status: 'enabled' },
+                        { name: 'your_model', status: 'enabled' },
+                    ]
+                },
+                model: { name: 'any/model-you-want', color: '#94a3b8' },
             },
         };
 
@@ -421,8 +482,10 @@ If stuck after 2 attempts, tell the user what you've tried.`
             });
         });
 
-        render('build');
+        render('plan');
     })();
+
+
 </script>
 
 </body>

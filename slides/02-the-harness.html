@@ -9,198 +9,209 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="shared.css">
     <style>
-        /* ===== Comparison: raw vs harnessed ===== */
-        .compare-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-
-        .compare-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 2rem;
-            position: relative;
-        }
-
-        .compare-box.raw { border-color: rgba(239, 68, 68, 0.3); }
-        .compare-box.harnessed { border-color: rgba(34, 197, 94, 0.3); }
-
-        .compare-box h3 {
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-        }
-
-        .compare-box.raw h3 { color: var(--red); }
-        .compare-box.harnessed h3 { color: var(--green); }
-
-        .compare-list {
-            list-style: none;
-            padding: 0;
-        }
-
-        .compare-list li {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
-            padding: 0.35rem 0;
-            padding-left: 1.5rem;
-            position: relative;
-        }
-
-        .compare-list li::before {
-            position: absolute;
-            left: 0;
-            font-size: 0.85rem;
-        }
-
-        .compare-box.raw .compare-list li::before { content: '✗'; color: var(--red); }
-        .compare-box.harnessed .compare-list li::before { content: '✓'; color: var(--green); }
-
-        /* ===== Agent Loop Animation ===== */
-        .loop-stage {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            height: 460px;
-            margin: 2rem auto 0;
-        }
-
-        .loop-node {
-            position: absolute;
+        /* ===== Intro text slider ===== */
+        .harness-intro {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.4rem;
-            transition: all 0.4s ease;
-        }
-
-        .loop-node-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
-            background: var(--bg-card);
-            border: 2px solid var(--border);
-            transition: all 0.4s ease;
+            text-align: center;
+            min-height: calc(100vh - var(--topnav-height));
+            padding: 4rem 2rem;
+            position: relative;
+            overflow: hidden;
         }
 
-        .loop-node-label {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            transition: color 0.4s;
+        .harness-intro-text {
+            z-index: 2;
+            position: relative;
+            background: var(--bg-primary);
+            padding: 1.5rem 3rem;
+            border-radius: 16px;
         }
 
-        .loop-node.active .loop-node-icon {
-            border-color: var(--accent);
-            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
-            background: var(--accent-dim);
+        .harness-intro h2 {
+            font-size: 3rem;
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
-        .loop-node.active .loop-node-label {
-            color: var(--accent);
-        }
-
-        /* Animated message packet */
-        .loop-packet {
-            position: absolute;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.5);
+        .harness-intro h2.fading {
             opacity: 0;
-            z-index: 10;
-            transition: none;
+            transform: translateY(-10px);
         }
 
-        .loop-packet.moving {
-            opacity: 1;
-            transition: left 0.5s ease-in-out, top 0.5s ease-in-out;
+        .harness-intro .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
-        /* SVG connections */
-        .loop-connections {
+        .harness-intro .subtitle.fading {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        /* Floating concern chips */
+        .concern-cloud {
             position: absolute;
             inset: 0;
             pointer-events: none;
+            z-index: 1;
         }
 
-        .loop-connections line {
-            stroke: var(--border-light);
-            stroke-width: 1.5;
-            stroke-dasharray: 4 4;
-        }
-
-        .loop-connections line.active {
-            stroke: var(--accent);
-            stroke-width: 2;
-            stroke-dasharray: none;
-            filter: drop-shadow(0 0 4px rgba(99, 102, 241, 0.4));
-        }
-
-        /* Status log */
-        .loop-log {
+        .concern-chip {
             position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
+            font-size: 0.78rem;
+            font-family: var(--font-mono);
+            padding: 0.3rem 0.7rem;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            opacity: 0;
+            white-space: nowrap;
+            animation: chipFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes chipFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .concern-chip.visible {
+            opacity: 1;
+            transition: opacity 0.4s ease;
+        }
+
+        .concern-chip.gathered {
+            position: relative;
+            left: auto !important;
+            top: auto !important;
+            opacity: 1;
+            animation: none;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .concern-cloud.gathered {
+            position: relative;
+            inset: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            max-width: 750px;
+            margin: 2rem auto 0;
+            z-index: 2;
+        }
+
+        .concern-chip.accent { border-color: rgba(99, 102, 241, 0.3); color: var(--accent); }
+        .concern-chip.purple { border-color: rgba(168, 85, 247, 0.3); color: var(--purple); }
+        .concern-chip.green { border-color: rgba(34, 197, 94, 0.3); color: var(--green); }
+        .concern-chip.yellow { border-color: rgba(234, 179, 8, 0.3); color: var(--yellow); }
+        .concern-chip.orange { border-color: rgba(249, 115, 22, 0.3); color: var(--orange); }
+        .concern-chip.cyan { border-color: rgba(6, 182, 212, 0.3); color: var(--cyan); }
+        .concern-chip.red { border-color: rgba(239, 68, 68, 0.3); color: var(--red); }
+
+        .intro-nav {
+            z-index: 3;
+            position: relative;
+            margin-top: 3rem;
+        }
+
+        /* ===== Hierarchy Tree ===== */
+        .tree-section {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .tree {
+            margin-top: 2rem;
+            padding-left: 0;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+
+        .tree, .tree ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .tree ul {
+            padding-left: 1.75rem;
+            border-left: 1px solid var(--border-light);
+            margin-left: 0.75rem;
+        }
+
+        .tree li {
+            position: relative;
+            padding: 0.3rem 0;
+        }
+
+        .tree > li {
+            padding: 0.4rem 0;
+        }
+
+        .tree ul li::before {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            top: 50%;
+            width: 1.25rem;
+            height: 0;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .tree-node {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 1rem;
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 0.5rem 1rem;
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            color: var(--text-dim);
-            min-width: 360px;
-            text-align: center;
-            transition: color 0.3s;
-        }
-
-        .loop-log.active {
-            color: var(--accent);
-            border-color: rgba(99, 102, 241, 0.3);
-        }
-
-        /* Talking point callout */
-        .callout {
-            background: var(--accent-dim);
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            border-radius: 10px;
-            padding: 1.25rem 1.5rem;
-            margin-top: 2rem;
-            font-size: 1rem;
-            line-height: 1.6;
+            font-size: 0.9rem;
+            font-weight: 500;
             color: var(--text-secondary);
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.3s;
         }
 
-        .callout-label {
-            font-size: 0.72rem;
+        .tree-node.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .tree-node:hover {
+            border-color: var(--border-light);
+        }
+
+        .tree-node .tree-icon {
+            font-size: 1.1rem;
+        }
+
+        .tree-node.root {
+            font-size: 1.1rem;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--accent);
-            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            border-color: rgba(99, 102, 241, 0.3);
+            background: var(--accent-dim);
+            padding: 0.6rem 1.25rem;
         }
 
-        /* Section override */
-        .section.demo-section {
-            padding: 1rem 0;
-            justify-content: flex-start;
-            min-height: unset;
+        .tree-node .tree-ref {
+            font-size: 0.7rem;
+            font-family: var(--font-mono);
+            color: var(--text-dim);
+            margin-left: auto;
         }
+
+
     </style>
 </head>
 <body>
 
-<!-- Top Navigation -->
 <nav class="topnav">
     <a href="01-intro.html" class="topnav-brand">Mastra Code Workshop</a>
     <div class="topnav-sections">
@@ -225,137 +236,73 @@
 <div class="page">
     <main class="main">
 
-        <!-- Section 1: What is a harness -->
-        <div class="section" id="what-is-it">
-            <p class="section-label">The Engine Room</p>
-            <h2>What is a Harness?</h2>
-            <p>The infrastructure that makes agents reliable, observable, and steerable. It's the difference between a demo and a product.</p>
-
-            <div class="compare-grid fade-on-scroll">
-                <div class="compare-box raw">
-                    <h3>Raw LLM Call</h3>
-                    <ul class="compare-list">
-                        <li>Stateless — every call starts from zero</li>
-                        <li>No tool governance — anything goes</li>
-                        <li>No memory — context resets each time</li>
-                        <li>No observability — flying blind</li>
-                        <li>Single model — no routing strategy</li>
-                    </ul>
-                </div>
-                <div class="compare-box harnessed">
-                    <h3>Harnessed Agent</h3>
-                    <ul class="compare-list">
-                        <li>Stateful, resumable execution</li>
-                        <li>Tool approval & policy system</li>
-                        <li>Persistent memory with compaction</li>
-                        <li>Events emitted at every state change</li>
-                        <li>Multi-model routing & cost tracking</li>
-                    </ul>
-                </div>
+        <!-- Section 1: Arrow-click intro -->
+        <div class="harness-intro" id="harness-intro">
+            <div class="concern-cloud" id="concern-cloud"></div>
+            <div class="harness-intro-text">
+                <h2 id="intro-title">What is an agent harness?</h2>
+                <p class="subtitle" id="intro-subtitle"></p>
             </div>
-
-            <div class="callout fade-on-scroll">
-                <div class="callout-label">Talking Point</div>
-                A harness isn't just a wrapper around an LLM call. It's the infrastructure that makes agents reliable, observable, and steerable.
+            <div class="intro-nav" style="z-index: 2; position: relative;">
+                <div class="intro-arrows">
+                    <button class="intro-arrow" id="intro-prev" disabled>←</button>
+                    <button class="intro-arrow" id="intro-next">→</button>
+                </div>
             </div>
         </div>
 
-        <!-- Section 2: The Agent Loop -->
-        <div class="section wide demo-section" id="agent-loop">
-            <p class="section-label">The Core Loop</p>
-            <h2>How a harnessed agent executes</h2>
-            <p class="inline-note" style="margin-bottom: 1rem;">Every message flows through the harness. Watch the execution cycle.</p>
+        <!-- Section 2: Hierarchy tree -->
+        <div class="section tree-section" id="hierarchy">
+            <p class="section-label">The Architecture</p>
+            <h2>How it all fits together</h2>
 
-            <div class="demo-controls">
-                <button class="demo-btn" id="loop-start">▶ Start</button>
-                <button class="demo-btn reset" id="loop-reset" style="display:none;">↺ Reset</button>
-            </div>
+            <ul class="tree" id="tree">
+                <li>
+                    <span class="tree-node root"><span class="tree-icon">⚙️</span> Harness</span>
+                    <ul>
+                        <li>
+                            <span class="tree-node"><span class="tree-icon">🤖</span> Agent <span class="tree-ref">→ Prompts</span></span>
+                            <ul>
+                                <li><span class="tree-node"><span class="tree-icon">📝</span> System Prompts</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🧠</span> Memory <span class="tree-ref">→ Memory</span></span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🔧</span> Tools <span class="tree-ref">→ Workspace</span></span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🧩</span> Skills</span></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <span class="tree-node"><span class="tree-icon">🎛️</span> Modes <span class="tree-ref">→ Modes</span></span>
+                            <ul>
+                                <li><span class="tree-node"><span class="tree-icon">🟣</span> Build</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🔵</span> Plan</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🟢</span> Fast</span></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <span class="tree-node"><span class="tree-icon">📁</span> Workspace <span class="tree-ref">→ Workspace</span></span>
+                            <ul>
+                                <li><span class="tree-node"><span class="tree-icon">💾</span> Filesystem</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🔒</span> Sandbox</span></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <span class="tree-node"><span class="tree-icon">🛡️</span> Steering <span class="tree-ref">→ Steering</span></span>
+                            <ul>
+                                <li><span class="tree-node"><span class="tree-icon">✋</span> Tool Approval</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">🔀</span> Steer / Abort</span></li>
+                                <li><span class="tree-node"><span class="tree-icon">❓</span> Ask User</span></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <span class="tree-node"><span class="tree-icon">📡</span> Events & Streaming <span class="tree-ref">→ Protocols</span></span>
+                        </li>
+                        <li>
+                            <span class="tree-node"><span class="tree-icon">💰</span> Policies & Cost <span class="tree-ref">→ Policies</span></span>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
 
-            <div class="loop-stage" id="loop-stage">
-                <svg class="loop-connections" id="loop-svg"></svg>
-
-                <div class="loop-node" id="node-user" style="left: 50%; top: 0; transform: translateX(-50%);">
-                    <div class="loop-node-icon">💬</div>
-                    <div class="loop-node-label">User Message</div>
-                </div>
-
-                <div class="loop-node" id="node-harness" style="left: 50%; top: 80px; transform: translateX(-50%);">
-                    <div class="loop-node-icon">⚙️</div>
-                    <div class="loop-node-label">Harness</div>
-                </div>
-
-                <div class="loop-node" id="node-prompts" style="left: 10%; top: 180px;">
-                    <div class="loop-node-icon">📝</div>
-                    <div class="loop-node-label">Prompts</div>
-                </div>
-
-                <div class="loop-node" id="node-memory" style="left: 30%; top: 180px;">
-                    <div class="loop-node-icon">🧠</div>
-                    <div class="loop-node-label">Memory</div>
-                </div>
-
-                <div class="loop-node" id="node-llm" style="left: 50%; top: 180px; transform: translateX(-50%);">
-                    <div class="loop-node-icon">🤖</div>
-                    <div class="loop-node-label">LLM</div>
-                </div>
-
-                <div class="loop-node" id="node-tools" style="right: 30%; top: 180px;">
-                    <div class="loop-node-icon">🔧</div>
-                    <div class="loop-node-label">Tools</div>
-                </div>
-
-                <div class="loop-node" id="node-events" style="right: 10%; top: 180px;">
-                    <div class="loop-node-icon">📡</div>
-                    <div class="loop-node-label">Events</div>
-                </div>
-
-                <div class="loop-node" id="node-stream" style="left: 50%; top: 310px; transform: translateX(-50%);">
-                    <div class="loop-node-icon">🌊</div>
-                    <div class="loop-node-label">Stream</div>
-                </div>
-
-                <div class="loop-packet" id="loop-packet"></div>
-                <div class="loop-log" id="loop-log">Ready — press Start</div>
-            </div>
-        </div>
-
-        <!-- Section 3: What the harness manages -->
-        <div class="section" id="what-it-manages">
-            <p class="section-label">Under the Hood</p>
-            <h2>What the Harness manages</h2>
-
-            <div class="card-grid fade-on-scroll">
-                <div class="card">
-                    <div class="card-icon">🔄</div>
-                    <h4>Stateful Execution</h4>
-                    <p>Threads, sessions, abort/steer/follow-up. The agent never loses its place.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon">🎛️</div>
-                    <h4>Mode System</h4>
-                    <p>BUILD, PLAN, FAST — each mode rewires prompts, tools, and behavior.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon">🔐</div>
-                    <h4>Tool Policies</h4>
-                    <p>Allow, ask, deny per tool. YOLO mode for speed. Session grants for trust.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon">💰</div>
-                    <h4>Cost Tracking</h4>
-                    <p>Token usage per thread, per model. Know what you're spending before you're surprised.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon">🧠</div>
-                    <h4>Memory</h4>
-                    <p>Observational memory with compaction, caching, and persistence. Not bolted on — built in.</p>
-                </div>
-                <div class="card">
-                    <div class="card-icon">🔌</div>
-                    <h4>Protocols</h4>
-                    <p>MCP servers, hooks, events. The connective tissue for extensibility.</p>
-                </div>
-            </div>
+            <a href="03-prompts-and-context.html" class="tree-continue" id="tree-continue">Let's start with prompts →</a>
         </div>
 
     </main>
@@ -365,158 +312,164 @@
 <script>
     initKeyNav('01-intro.html', '03-prompts-and-context.html');
 
-    // ===== AGENT LOOP ANIMATION =====
+    // ===== INTRO SLIDER WITH CONCERN CLOUD =====
     (function () {
-        const nodes = {
-            user:    document.getElementById('node-user'),
-            harness: document.getElementById('node-harness'),
-            prompts: document.getElementById('node-prompts'),
-            memory:  document.getElementById('node-memory'),
-            llm:     document.getElementById('node-llm'),
-            tools:   document.getElementById('node-tools'),
-            events:  document.getElementById('node-events'),
-            stream:  document.getElementById('node-stream'),
-        };
+        const title = document.getElementById('intro-title');
+        const subtitle = document.getElementById('intro-subtitle');
+        const cloud = document.getElementById('concern-cloud');
+        const prevBtn = document.getElementById('intro-prev');
+        const nextBtn = document.getElementById('intro-next');
 
-        const packet = document.getElementById('loop-packet');
-        const log = document.getElementById('loop-log');
-        const startBtn = document.getElementById('loop-start');
-        const resetBtn = document.getElementById('loop-reset');
-        const svg = document.getElementById('loop-svg');
-
-        let running = false;
-
-        // Get center of a node
-        function center(node) {
-            const stage = document.getElementById('loop-stage');
-            const sr = stage.getBoundingClientRect();
-            const nr = node.getBoundingClientRect();
-            return {
-                x: nr.left + nr.width / 2 - sr.left,
-                y: nr.top + nr.height / 2 - sr.top,
-            };
-        }
-
-        // Draw connections
-        function drawLines() {
-            svg.innerHTML = '';
-            const connections = [
-                ['user', 'harness'],
-                ['harness', 'prompts'],
-                ['harness', 'memory'],
-                ['harness', 'llm'],
-                ['harness', 'tools'],
-                ['harness', 'events'],
-                ['llm', 'stream'],
-            ];
-            connections.forEach(([a, b]) => {
-                const ca = center(nodes[a]);
-                const cb = center(nodes[b]);
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', ca.x);
-                line.setAttribute('y1', ca.y);
-                line.setAttribute('x2', cb.x);
-                line.setAttribute('y2', cb.y);
-                line.dataset.from = a;
-                line.dataset.to = b;
-                svg.appendChild(line);
-            });
-        }
-
-        drawLines();
-        window.addEventListener('resize', drawLines);
-
-        // Animate packet from one node to another
-        function movePacket(from, to) {
-            return new Promise((resolve) => {
-                const cf = center(nodes[from]);
-                const ct = center(nodes[to]);
-                packet.style.left = (cf.x - 6) + 'px';
-                packet.style.top = (cf.y - 6) + 'px';
-                packet.classList.remove('moving');
-                // Force reflow
-                void packet.offsetWidth;
-                packet.classList.add('moving');
-                packet.style.left = (ct.x - 6) + 'px';
-                packet.style.top = (ct.y - 6) + 'px';
-                setTimeout(resolve, 520);
-            });
-        }
-
-        function activateNode(name) {
-            Object.values(nodes).forEach((n) => n.classList.remove('active'));
-            if (name) nodes[name].classList.add('active');
-            // Activate matching line
-            svg.querySelectorAll('line').forEach((l) => {
-                l.classList.remove('active');
-            });
-        }
-
-        function activateLine(from, to) {
-            svg.querySelectorAll('line').forEach((l) => {
-                if ((l.dataset.from === from && l.dataset.to === to) ||
-                    (l.dataset.from === to && l.dataset.to === from)) {
-                    l.classList.add('active');
-                }
-            });
-        }
-
-        function setLog(text) {
-            log.textContent = text;
-            log.classList.add('active');
-        }
-
-        const steps = [
-            { from: 'user', to: 'harness', log: '→ User sends message', node: 'harness' },
-            { from: 'harness', to: 'prompts', log: '→ Building dynamic system prompt', node: 'prompts' },
-            { from: 'harness', to: 'memory', log: '→ Loading thread + observations', node: 'memory' },
-            { from: 'harness', to: 'llm', log: '→ Streaming to LLM (with tools)', node: 'llm' },
-            { from: 'llm', to: 'tools', log: '→ Tool call: execute_command("npm test")', node: 'tools' },
-            { from: 'tools', to: 'harness', log: '→ Tool result → check approval policy', node: 'harness' },
-            { from: 'harness', to: 'events', log: '→ Emitting tool_end event', node: 'events' },
-            { from: 'harness', to: 'llm', log: '→ Continue streaming (step 2)', node: 'llm' },
-            { from: 'llm', to: 'stream', log: '→ Streaming response to TUI', node: 'stream' },
-            { from: 'stream', to: 'harness', log: '→ agent_end — run complete', node: 'harness' },
+        const concerns = [
+            { text: 'thread management', cls: 'accent' },
+            { text: 'tool approval', cls: 'yellow' },
+            { text: 'prompt assembly', cls: 'purple' },
+            { text: 'model routing', cls: 'cyan' },
+            { text: 'abort / steer', cls: 'red' },
+            { text: 'cost tracking', cls: 'orange' },
+            { text: 'memory compaction', cls: 'green' },
+            { text: 'event emission', cls: 'accent' },
+            { text: 'MCP connections', cls: 'purple' },
+            { text: 'subagent spawn', cls: 'cyan' },
+            { text: 'stream parsing', cls: 'yellow' },
+            { text: 'tool policies', cls: 'orange' },
+            { text: 'mode switching', cls: 'green' },
+            { text: 'file sandboxing', cls: 'red' },
+            { text: 'skills discovery', cls: 'accent' },
+            { text: 'token counting', cls: 'yellow' },
+            { text: 'follow-up queue', cls: 'purple' },
+            { text: 'YOLO mode', cls: 'red' },
+            { text: 'session grants', cls: 'green' },
+            { text: 'LSP diagnostics', cls: 'cyan' },
+            { text: 'prompt caching', cls: 'orange' },
+            { text: 'observation threshold', cls: 'green' },
+            { text: 'auth / OAuth', cls: 'accent' },
+            { text: 'hook system', cls: 'purple' },
+            { text: 'plan approval', cls: 'yellow' },
+            { text: 'workspace init', cls: 'cyan' },
+            { text: 'resume threads', cls: 'orange' },
+            { text: 'multi-modal input', cls: 'accent' },
+            { text: 'error recovery', cls: 'red' },
+            { text: 'thinking level', cls: 'purple' },
         ];
 
-        async function runLoop() {
-            running = true;
-            startBtn.style.display = 'none';
-            resetBtn.style.display = '';
-
-            for (const step of steps) {
-                if (!running) break;
-                activateNode(step.from);
-                activateLine(step.from, step.to);
-                setLog(step.log);
-                await movePacket(step.from, step.to);
-                activateNode(step.node);
-                await wait(600);
+        // Pre-create chips positioned to avoid the center text area
+        function randEdge() {
+            // Pick positions that avoid the center band (30%-70% horizontal, 30%-70% vertical)
+            let x, y;
+            if (Math.random() < 0.5) {
+                // Left or right edge
+                x = Math.random() < 0.5 ? (2 + Math.random() * 22) : (72 + Math.random() * 22);
+                y = 5 + Math.random() * 85;
+            } else {
+                // Top or bottom edge
+                x = 5 + Math.random() * 85;
+                y = Math.random() < 0.5 ? (3 + Math.random() * 22) : (72 + Math.random() * 22);
             }
+            return { x, y };
+        }
 
-            if (running) {
-                packet.classList.remove('moving');
-                packet.style.opacity = '0';
-                setLog('✓ Loop complete — message delivered');
-                running = false;
+        const chips = concerns.map((c, i) => {
+            const el = document.createElement('span');
+            el.className = `concern-chip ${c.cls}`;
+            el.textContent = c.text;
+            const pos = randEdge();
+            el.style.left = pos.x + '%';
+            el.style.top = pos.y + '%';
+            el.style.animationDelay = (Math.random() * 4) + 's';
+            cloud.appendChild(el);
+            return el;
+        });
+
+        const slides = [
+            {
+                title: 'What is an agent harness?',
+                subtitle: '',
+                showChips: false,
+            },
+            {
+                title: 'Actually, it\'s a lot of things',
+                subtitle: '',
+                showChips: true,
+            },
+            {
+                title: 'Thankfully, there\'s a Mastra primitive for that!',
+                subtitle: '',
+                showChips: 'gathered',
+            },
+        ];
+
+        let current = 0;
+
+        function render(idx) {
+            const slide = slides[idx];
+
+            title.classList.add('fading');
+            subtitle.classList.add('fading');
+
+            setTimeout(() => {
+                title.textContent = slide.title;
+                subtitle.textContent = slide.subtitle;
+                title.classList.remove('fading');
+                subtitle.classList.remove('fading');
+
+                if (slide.showChips === 'gathered') {
+                    // Animate chips from scattered to structured list
+                    cloud.classList.add('gathered');
+                    chips.forEach((chip, i) => {
+                        chip.classList.add('visible');
+                        setTimeout(() => chip.classList.add('gathered'), i * 30);
+                    });
+                } else if (slide.showChips) {
+                    cloud.classList.remove('gathered');
+                    chips.forEach((chip) => chip.classList.remove('gathered'));
+                    chips.forEach((chip, i) => {
+                        setTimeout(() => chip.classList.add('visible'), i * 40);
+                    });
+                } else {
+                    cloud.classList.remove('gathered');
+                    chips.forEach((chip) => {
+                        chip.classList.remove('visible', 'gathered');
+                    });
+                }
+            }, 400);
+
+            prevBtn.disabled = idx === 0;
+            if (idx === slides.length - 1) {
+                nextBtn.disabled = false;
+                nextBtn.onclick = () => {
+                    document.getElementById('hierarchy').scrollIntoView({ behavior: 'smooth' });
+                };
+            } else {
+                nextBtn.disabled = false;
+                nextBtn.onclick = () => { current++; render(current); };
             }
         }
 
-        function reset() {
-            running = false;
-            packet.classList.remove('moving');
-            packet.style.opacity = '0';
-            Object.values(nodes).forEach((n) => n.classList.remove('active'));
-            svg.querySelectorAll('line').forEach((l) => l.classList.remove('active'));
-            log.textContent = 'Ready — press Start';
-            log.classList.remove('active');
-            startBtn.style.display = '';
-            resetBtn.style.display = 'none';
-        }
+        prevBtn.onclick = () => { if (current > 0) { current--; render(current); } };
+        nextBtn.onclick = () => { current++; render(current); };
 
-        startBtn.onclick = runLoop;
-        resetBtn.onclick = reset;
+        render(0);
     })();
+
+    // ===== TREE STAGGER ANIMATION =====
+    (function () {
+        const treeNodes = document.querySelectorAll('.tree-node');
+        const continueLink = document.getElementById('tree-continue');
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                treeNodes.forEach((node, i) => {
+                    setTimeout(() => node.classList.add('visible'), i * 80);
+                });
+                // Show continue link after all nodes have appeared
+                setTimeout(() => continueLink.classList.add('visible'), treeNodes.length * 80 + 300);
+                observer.disconnect();
+            }
+        }, { threshold: 0.3 });
+        observer.observe(document.getElementById('hierarchy'));
+    })();
+
+
 </script>
 
 </body>

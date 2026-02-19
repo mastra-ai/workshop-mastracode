@@ -180,6 +180,94 @@
             color: var(--accent);
             margin-bottom: 0.5rem;
         }
+
+        /* ===== Plan Demo ===== */
+        .plan-demo {
+            margin-top: 2rem;
+            max-width: 640px;
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .plan-card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            background: var(--accent-dim);
+        }
+
+        .plan-card-icon { font-size: 1.5rem; }
+
+        .plan-card-title {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .plan-card-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+        }
+
+        .plan-card-body { padding: 1.25rem; }
+
+        .plan-title-row {
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .plan-content {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .plan-content p { margin-bottom: 0.75rem; max-width: none; }
+        .plan-content ol { padding-left: 1.25rem; margin-bottom: 0.75rem; }
+        .plan-content li { padding: 0.15rem 0; }
+
+        .plan-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .plan-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .plan-btn:hover { border-color: var(--border-light); }
+        .plan-btn.approve:hover { background: var(--green-dim); color: var(--green); border-color: rgba(34, 197, 94, 0.3); }
+        .plan-btn.deny:hover { background: var(--red-dim); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+        .plan-btn.edit:hover { background: var(--yellow-dim); color: var(--yellow); border-color: rgba(234, 179, 8, 0.3); }
+
+        .plan-btn.chosen { opacity: 1; }
+        .plan-btn.faded { opacity: 0.3; pointer-events: none; }
+
+        .plan-result {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            min-height: 1.5rem;
+        }
     </style>
 </head>
 <body>
@@ -216,20 +304,20 @@
             <p>Users need to interrupt, bail, and queue the next message. Interrupts aren't edge cases — they're core UX.</p>
 
             <div class="card-grid fade-on-scroll" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="card" style="border-color: rgba(99, 102, 241, 0.2);">
+                    <div class="card-icon">📋</div>
+                    <h4>Plan Approval</h4>
+                    <p>Agent submits a plan. You approve, deny, or edit before any code changes.</p>
+                </div>
                 <div class="card" style="border-color: rgba(234, 179, 8, 0.2);">
                     <div class="card-icon">🛡️</div>
                     <h4>Tool Approval</h4>
                     <p>Approve, deny, or always-allow tool calls before they execute.</p>
                 </div>
-                <div class="card" style="border-color: rgba(99, 102, 241, 0.2);">
-                    <div class="card-icon">🔀</div>
-                    <h4>Steer</h4>
-                    <p>Abort current run and redirect mid-stream. The new message takes over.</p>
-                </div>
                 <div class="card" style="border-color: rgba(239, 68, 68, 0.2);">
                     <div class="card-icon">⛔</div>
                     <h4>Abort</h4>
-                    <p>Kill the current operation immediately. No follow-up. Full stop.</p>
+                    <p>Kill the current operation. Or steer mid-stream to redirect the agent.</p>
                 </div>
                 <div class="card" style="border-color: rgba(34, 197, 94, 0.2);">
                     <div class="card-icon">📨</div>
@@ -239,9 +327,50 @@
             </div>
         </div>
 
-        <!-- Section 2: Interactive TUI Demo -->
+        <!-- Section 2: Plan Approval -->
+        <div class="section" id="plan-approval">
+            <p class="section-label">Plan Approval</p>
+            <h2>The agent submits. You decide.</h2>
+            <p>In PLAN mode, the agent explores and designs — then submits a plan for your approval before any code changes happen.</p>
+
+            <div class="plan-demo" id="plan-demo">
+                <div class="plan-card">
+                    <div class="plan-card-header">
+                        <span class="plan-card-icon">📋</span>
+                        <div>
+                            <div class="plan-card-title">submit_plan</div>
+                            <div class="plan-card-subtitle">Agent is requesting approval</div>
+                        </div>
+                    </div>
+                    <div class="plan-card-body">
+                        <div class="plan-title-row">
+                            <strong>Add rate limiting to API endpoints</strong>
+                        </div>
+                        <div class="plan-content">
+                            <p><strong>Overview</strong><br>Add Redis-backed rate limiting middleware to all public API routes.</p>
+                            <p><strong>Steps</strong></p>
+                            <ol>
+                                <li><code>src/api/middleware/rate-limit.ts</code> — Create rate limiter using existing Redis client</li>
+                                <li><code>src/api/index.ts</code> — Register middleware before route handlers</li>
+                                <li><code>src/api/middleware/rate-limit.test.ts</code> — Add tests for limit enforcement and Redis failure fallback</li>
+                                <li><code>src/config/defaults.ts</code> — Add configurable limits (100 req/min default)</li>
+                            </ol>
+                            <p><strong>Verification</strong><br><code>npm test</code> and <code>tsc --noEmit</code></p>
+                        </div>
+                    </div>
+                    <div class="plan-card-actions" id="plan-actions">
+                        <button class="plan-btn approve" id="plan-approve">✓ Approve</button>
+                        <button class="plan-btn deny" id="plan-deny">✗ Deny</button>
+                        <button class="plan-btn edit" id="plan-edit">✎ Edit</button>
+                    </div>
+                </div>
+                <div class="plan-result" id="plan-result"></div>
+            </div>
+        </div>
+
+        <!-- Section 3: Interactive TUI Demo -->
         <div class="section wide" id="tui-demo">
-            <p class="section-label">Watch It In Action</p>
+            <p class="section-label">Tool Approval, Steer & Ask</p>
             <h2>Interactive steering demo</h2>
             <p>Click through each scenario to see how the harness handles user interrupts.</p>
 
@@ -265,10 +394,7 @@
                 </div>
             </div>
 
-            <div class="callout fade-on-scroll">
-                <div class="callout-label">Talking Point</div>
-                The best harnesses feel like a conversation, not a black box. <strong>Always include Option D</strong> — free-form input to steer the situation. When the agent gives you options A, B, C, you should always be able to type whatever you want instead.
-            </div>
+
         </div>
 
     </main>
@@ -406,6 +532,46 @@
         });
 
         renderScenario('approval');
+    })();
+
+    // ===== PLAN APPROVAL DEMO =====
+    (function () {
+        const approveBtn = document.getElementById('plan-approve');
+        const denyBtn = document.getElementById('plan-deny');
+        const editBtn = document.getElementById('plan-edit');
+        const result = document.getElementById('plan-result');
+        const btns = [approveBtn, denyBtn, editBtn];
+
+        function choose(chosen, text) {
+            btns.forEach(b => {
+                if (b === chosen) b.classList.add('chosen');
+                else b.classList.add('faded');
+            });
+            result.innerHTML = text;
+        }
+
+        function reset() {
+            btns.forEach(b => b.classList.remove('chosen', 'faded'));
+            result.innerHTML = '';
+        }
+
+        approveBtn.onclick = () => {
+            choose(approveBtn, '<span class="green">✓ Plan approved.</span> Harness switches to <strong>BUILD</strong> mode and starts implementing.');
+        };
+        denyBtn.onclick = () => {
+            choose(denyBtn, '<span class="red">✗ Plan denied.</span> Agent stays in PLAN mode. You can give feedback and ask for a revised plan.');
+        };
+        editBtn.onclick = () => {
+            choose(editBtn, '<span class="yellow">✎ Editing plan.</span> You can modify the plan text directly, then approve the revised version.');
+        };
+
+        btns.forEach(b => {
+            b.addEventListener('click', () => {
+                if (b.classList.contains('chosen')) {
+                    setTimeout(reset, 2000);
+                }
+            });
+        });
     })();
 </script>
 
