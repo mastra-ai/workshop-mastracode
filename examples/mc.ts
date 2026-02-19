@@ -52,12 +52,13 @@ await harness.init();
 if (mcpManager) await mcpManager.init();
 await harness.selectOrCreateThread();
 harness.grantSessionTool("subagent");
+harness.grantSessionCategory("read");
 
 console.log("Modes:", harness.getModes().map((m) => m.id).join(", "));
 console.log("Current mode:", harness.getCurrentModeId());
 console.log("");
 
-const prompt = "Explain what MastraCode is in two sentences.";
+const prompt = "Read the package.json file in this project and summarize what dependencies we're using.";
 console.log(`user: ${prompt}`);
 await harness.sendMessage(prompt);
 
