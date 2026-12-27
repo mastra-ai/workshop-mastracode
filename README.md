@@ -1,3 +1,6 @@
+> [!NOTE]
+> This repository is archived and no longer maintained. For current Mastra workshops, see [mastra-ai/workshops](https://github.com/mastra-ai/workshops).
+
 # Build Your Own Claude Code — Workshop
 
 A hands-on workshop by [Abhi Aiyer](https://github.com/AbhiAiyer) (Founder/CTO, Mastra) and [Tyler Barnes](https://github.com/TylerBarnes) (Founding Engineer, Mastra) covering the architecture behind [**MastraCode**](https://github.com/mastra-ai/mastra/tree/main/mastracode) — an open-source AI coding agent you can run, extend, and make your own.
